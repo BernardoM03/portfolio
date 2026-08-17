@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens.
+ * Every custom property declared here becomes a Tailwind utility.
+ * `--color-phosphor: #ffb000` yields `text-phosphor`, `bg-phosphor`, `border-phosphor`.
+ * Populate from the Penpot token export.
+ */
+@theme {
+	/* colors */
+
+	/* typefaces */
+
+	/* type scale */
+
+	/* spacing and radii */
+}
