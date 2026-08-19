@@ -76,8 +76,35 @@
 	animation: cursor-blink 1.1s steps(1) infinite;
 }
 
+/* Screen chrome. Fixed above the page and inert to pointer events. */
+.crt-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 50;
+	pointer-events: none;
+}
+
+.crt-overlay::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	/* Lit rows, not dark gaps. A real CRT's scanlines are the unlit space
+	   between rows, but on a near-black page that subtracts nothing: measured
+	   against --color-void, dark lines moved the pixel by 2/255 and were
+	   invisible. Faint phosphor-tinted lines are the version you can see. */
+	background: repeating-linear-gradient(
+		to bottom,
+		color-mix(in srgb, var(--color-phosphor) 7%, transparent) 0 1px,
+		transparent 1px 3px
+	);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.cursor::after {
 		animation: none;
+	}
+
+	.crt-overlay::before {
+		opacity: 0.5;
 	}
 }
