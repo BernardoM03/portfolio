@@ -8,8 +8,12 @@ interface Props {
 const { href, command, note } = Astro.props;
 ---
 
-<a href={href}>
-	<span aria-hidden="true">&gt;</span>
-	<span>{command}</span>
-	{note && <span>{note}</span>}
+<a href={href} class="group flex items-baseline gap-3 py-1.5">
+	<span class="text-phosphor-dim transition-colors group-hover:text-phosphor" aria-hidden="true">
+		&gt;
+	</span>
+	<span class="tracking-widest uppercase underline-offset-4 group-hover:underline">
+		{command}
+	</span>
+	{note && <span class="text-sm text-phosphor-dim">{note}</span>}
 </a>

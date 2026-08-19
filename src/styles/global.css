@@ -1,17 +1,53 @@
 @import 'tailwindcss';
 
+/* Self-hosted. No CDN request, no layout shift.
+   Latin subset only; the default entrypoint also ships Cyrillic and Greek. */
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-600.css';
+
 /*
  * Design tokens.
  * Every custom property declared here becomes a Tailwind utility.
- * `--color-phosphor: #ffb000` yields `text-phosphor`, `bg-phosphor`, `border-phosphor`.
- * Populate from the Penpot token export.
+ * `--color-phosphor` yields `text-phosphor`, `bg-phosphor`, `border-phosphor`.
+ *
+ * These values are placeholders. Replace them with the Penpot token export.
  */
 @theme {
-	/* colors */
+	/* An amber CRT reads warmer than green and sits closer to parchment. */
+	--color-void: #0a0806;
+	--color-void-lift: #16110a;
+	--color-phosphor: #ffb000;
+	/* 4.9:1 against --color-void. Anything darker fails WCAG AA for body text. */
+	--color-phosphor-dim: #a3761c;
+	--color-phosphor-bright: #ffd88a;
+	--color-ember: #ff6a1f;
 
-	/* typefaces */
+	/* A real terminal had exactly one typeface. Weight and size carry hierarchy. */
+	--font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-	/* type scale */
+	/* Measure. Monospace prose becomes hard to track past roughly 70 characters. */
+	--container-terminal: 68ch;
+}
 
-	/* spacing and radii */
+@layer base {
+	html {
+		color-scheme: dark;
+	}
+
+	body {
+		background-color: var(--color-void);
+		color: var(--color-phosphor);
+		font-family: var(--font-mono);
+		-webkit-font-smoothing: antialiased;
+	}
+
+	::selection {
+		background-color: var(--color-phosphor);
+		color: var(--color-void);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-phosphor-bright);
+		outline-offset: 2px;
+	}
 }
