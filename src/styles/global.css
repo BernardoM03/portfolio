@@ -51,3 +51,9 @@
 		outline-offset: 2px;
 	}
 }
+
+/* Text awaiting the typewriter reveal. The `typing` class is set by an inline
+   head script, so a visitor without JS never has text hidden from them. */
+.typing [data-type] {
+	visibility: hidden;
+}
