@@ -1,0 +1,55 @@
+---
+/*
+ * Barrel distortion for the whole screen.
+ *
+ * feDisplacementMap offsets each pixel by (channel - 128) / 255 * scale,
+ * taking x from red and y from green.
+ *
+ * The map is a generated 512x512 PNG, and both of those choices are load
+ * bearing:
+ *
+ * - A PNG rather than SVG gradients, because barrel is dx = u*r^2, dy = v*r^2,
+ *   so the vertical offset depends on the HORIZONTAL position. Gradients are
+ *   separable, and a separable map stretches a line of text sideways while
+ *   leaving its baseline dead straight.
+ *
+ * - 512 rather than something smaller, because the map is sampled per pixel.
+ *   If a texel is wider than a glyph stroke, parts of the same letter get
+ *   displaced differently and the text tears. 512 puts a texel under 4px on a
+ *   1920px screen; 64 put it at 30px, about one character.
+ *
+ * It is served from public/ rather than inlined as a data URI: at 149KB it
+ * would dominate the HTML, and as a file it is cached across pages. Regenerate
+ * with scripts/barrel-map.py.
+ *
+ * `scale` is the strength knob, in pixels of maximum displacement. Every
+ * artifact scales with it, so raise it only as far as the text survives.
+ *
+ * The width and height on feImage are placeholders. Chrome renders nothing
+ * from an feImage without explicit pixel dimensions, and objectBoundingBox
+ * units do not work here, so Layout.astro measures .crt-screen and writes the
+ * real numbers in at runtime.
+ */
+---
+
+<svg class="crt-filter" aria-hidden="true" focusable="false">
+	<filter id="crt-barrel" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+		<feImage
+			id="crt-map"
+			href="/crt-map.png"
+			x="0"
+			y="0"
+			width="1"
+			height="1"
+			preserveAspectRatio="none"
+			result="map"
+		/>
+		<feDisplacementMap
+			in="SourceGraphic"
+			in2="map"
+			scale="110"
+			xChannelSelector="R"
+			yChannelSelector="G"
+		/>
+	</filter>
+</svg>

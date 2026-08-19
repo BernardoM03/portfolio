@@ -99,6 +99,29 @@
 	);
 }
 
+/* The filter definition itself renders nothing. */
+.crt-filter {
+	position: absolute;
+	width: 0;
+	height: 0;
+	overflow: hidden;
+}
+
+/*
+ * Wraps the page content only, never the fixed overlay: `filter` creates a
+ * containing block, which would silently break `position: fixed` on any
+ * descendant. Fills the viewport so the barrel is centred on the screen
+ * rather than on whatever height the content happens to be.
+ */
+.crt-screen {
+	min-height: 100dvh;
+}
+
+/* Applied by Layout.astro once the map has been given a real pixel size. */
+.crt-screen.is-curved {
+	filter: url(#crt-barrel);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.cursor::after {
 		animation: none;

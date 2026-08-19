@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import CrtFilter from '../components/CrtFilter.astro';
 
 interface Props {
 	title: string;
@@ -27,7 +28,38 @@ const { title, description } = Astro.props;
 	</head>
 	<body class="min-h-dvh">
 		<div class="crt-overlay" aria-hidden="true"></div>
-		<slot />
+		<CrtFilter />
+		<div class="crt-screen"><slot /></div>
+
+		<script>
+			// Chrome renders nothing from an feImage that has no explicit pixel
+			// size, and objectBoundingBox units do not work for this primitive, so
+			// the map has to be measured against the element and rewritten on
+			// resize. The filter is only applied once a real size is in place;
+			// without JS the page simply renders flat.
+			const screen = document.querySelector<HTMLElement>('.crt-screen');
+			const maps = [document.getElementById('crt-map')];
+
+			if (screen && maps.every(Boolean)) {
+				const sizeMaps = () => {
+					const { width, height } = screen.getBoundingClientRect();
+					if (width < 1 || height < 1) return;
+
+					for (const map of maps) {
+						map!.setAttribute('width', String(Math.ceil(width)));
+						map!.setAttribute('height', String(Math.ceil(height)));
+					}
+
+					screen.classList.add('is-curved');
+				};
+
+				sizeMaps();
+				new ResizeObserver(sizeMaps).observe(screen);
+				// Layout shifts once the webfont swaps in, and a map sized against
+				// the fallback metrics leaves the barrel centred on the wrong point.
+				document.fonts?.ready.then(sizeMaps);
+			}
+		</script>
 
 		<script>
 			const nodes = Array.from<HTMLElement>(document.querySelectorAll('[data-type]'));
