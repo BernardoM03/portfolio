@@ -1,5 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import CommandLink from '../components/CommandLink.astro';
+
+const exits = [
+	{ href: '/projects', command: 'Examine Work', note: 'projects' },
+	{ href: '/about', command: 'Read Colophon', note: 'about' },
+	{ href: '/contact', command: 'Send Word', note: 'contact' },
+];
 ---
 
 <Layout
@@ -17,5 +24,18 @@ import Layout from '../layouts/Layout.astro';
 			Within this library are several books that contain the details to a vast array of personal
 			projects personally crafted by Mendes.
 		</p>
+
+		<nav aria-label="Primary">
+			<h2>Exits</h2>
+			<ul>
+				{
+					exits.map((exit) => (
+						<li>
+							<CommandLink href={exit.href} command={exit.command} note={exit.note} />
+						</li>
+					))
+				}
+			</ul>
+		</nav>
 	</main>
 </Layout>

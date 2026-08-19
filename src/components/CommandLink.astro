@@ -1,0 +1,15 @@
+---
+interface Props {
+	href: string;
+	command: string;
+	note?: string;
+}
+
+const { href, command, note } = Astro.props;
+---
+
+<a href={href}>
+	<span aria-hidden="true">&gt;</span>
+	<span>{command}</span>
+	{note && <span>{note}</span>}
+</a>
