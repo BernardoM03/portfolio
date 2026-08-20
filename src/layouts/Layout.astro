@@ -62,15 +62,34 @@ const { title, description } = Astro.props;
 		</script>
 
 		<script>
+			import { PowerGlitch } from 'powerglitch';
+
+			document.addEventListener(
+				'typing:done',
+				() => {
+					if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+					PowerGlitch.glitch('.glitch', {
+						playMode: 'always',
+						createContainers: true,
+						hideOverflow: false,
+						timing: { duration: 4000, iterations: Infinity },
+						glitchTimeSpan: { start: 0.62, end: 0.7 },
+						shake: { velocity: 10, amplitudeX: 0.04, amplitudeY: 0.015 },
+						slice: { count: 4, velocity: 10, minHeight: 0.02, maxHeight: 0.1, hueRotate: false },
+					});
+				},
+				{ once: true },
+			);
+		</script>
+
+		<script>
 			const nodes = Array.from<HTMLElement>(document.querySelectorAll('[data-type]'));
 			const CHARS_PER_FRAME = 1;
 
+			const announceDone = () => document.dispatchEvent(new Event('typing:done'));
+
 			if (document.documentElement.classList.contains('typing') && nodes.length) {
-				// Split each paragraph into one span per character and lay all of them
-				// out before revealing anything. Hiding with `color` rather than
-				// `visibility` or `display` means every glyph already occupies its
-				// final position, so the text never rewraps mid-reveal. It also keeps
-				// the complete text in the accessibility tree throughout.
 				const runs = nodes.map((node) => {
 					const text = (node.textContent ?? '').replace(/\s+/g, ' ').trim();
 					const fragment = document.createDocumentFragment();
@@ -97,7 +116,10 @@ const { title, description } = Astro.props;
 				const step = () => {
 					for (let budget = CHARS_PER_FRAME; budget > 0; ) {
 						const chars = runs[nodeIndex];
-						if (!chars) return;
+						if (!chars) {
+							announceDone();
+							return;
+						}
 
 						if (charIndex >= chars.length) {
 							nodeIndex += 1;
@@ -114,6 +136,8 @@ const { title, description } = Astro.props;
 				};
 
 				requestAnimationFrame(step);
+			} else {
+				announceDone();
 			}
 		</script>
 	</body>
