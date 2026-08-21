@@ -20,9 +20,27 @@
 	--text-body: 1rem;         /* prose */
 	--text-name: 2.5rem;
 	--text-banner: 2rem;       /* page titles */
+
+	/* Bezel. Warm near-black plastic rather than neutral grey, so it reads as
+	   the same object as the amber tube rather than a UI chrome. */
+	--color-bezel: #17130f;
+	--color-bezel-edge: #2e2519;
+	--color-surround: #050403;
 }
 
+/*
+ * Defined on :root because custom properties inherit downward only. Both
+ * consumers sit outside any smaller scope: html is an ancestor of the page
+ * content, and .crt-overlay is on a separate branch entirely. Moving this to
+ * a component class makes var(--scanlines) unresolvable in both, which
+ * silently computes background-image to `none`.
+ */
 :root {
+	--bezel-width: 4rem;
+	--screen-radius: 0.75rem;
+	--monitor-width: 56rem;
+	--screen-min-height: 36rem;
+
 	--scanlines: repeating-linear-gradient(
 		to bottom,
 		color-mix(in srgb, var(--color-phosphor) 7%, transparent) 0 1px,
@@ -34,10 +52,7 @@
 	html {
 		color-scheme: dark;
 
-		background-color: var(--color-void);
-		background-image: var(--scanlines);
-
-		/* Removes the rubber-band gap outright where supported. */
+		background-color: var(--color-surround);
 		overscroll-behavior: none;
 	}
 
@@ -46,6 +61,12 @@
 		color: var(--color-phosphor);
 		font-family: var(--font-mono);
 		-webkit-font-smoothing: antialiased;
+		overflow: hidden;
+		cursor: url(cursor.png) 0 0, auto;
+	}
+
+	a, button, [role="button"] {
+		cursor: url(cursor.png) 0 0, auto;
 	}
 
 	::selection {
@@ -81,20 +102,6 @@
 	animation: cursor-blink 1.1s steps(1) infinite;
 }
 
-.crt-overlay {
-	position: fixed;
-	inset: 0;
-	z-index: 50;
-	pointer-events: none;
-}
-
-.crt-overlay::before {
-	content: '';
-	position: absolute;
-	inset: 0;
-	background-image: var(--scanlines);
-}
-
 .crt-filter {
 	position: absolute;
 	width: 0;
@@ -102,11 +109,31 @@
 	overflow: hidden;
 }
 
-.crt-screen {
-	min-height: 100dvh;
+.crt-monitor {
+	max-width: var(--monitor-width);
+	margin: 0.5rem auto;
+	border: var(--bezel-width) solid var(--color-bezel);
+	border-radius: calc(var(--screen-radius) + var(--bezel-width));
+	background-color: var(--color-void);
+	box-shadow: inset 0 0 0 1px var(--color-bezel-edge);
 }
 
-.crt-screen.is-curved {
+.crt-overlay {
+	position: absolute;
+	inset: 0;
+	z-index: 5;
+	pointer-events: none;
+	background-image: var(--scanlines);
+}
+
+.crt-screen {
+	position: relative;
+	min-height: var(--screen-min-height);
+	border-radius: var(--screen-radius);
+	overflow: hidden;
+}
+
+.crt-monitor.is-curved {
 	filter: url(#crt-barrel);
 }
 
@@ -115,7 +142,7 @@
 		animation: none;
 	}
 
-	.crt-overlay::before {
+	.crt-overlay {
 		opacity: 0.5;
 	}
 }

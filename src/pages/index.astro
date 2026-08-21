@@ -13,36 +13,38 @@ const exits = [
 	title="The Library — Bernardo Mendes"
 	description="The portfolio of Bernardo Mendes, computer scientist."
 >
-	<main class="mx-auto max-w-terminal px-4 py-12 sm:py-20">
-		<h1 class="sr-only">Bernardo Mendes</h1>
+	<main class="crt-border">
+		<div class="mx-auto max-w-terminal px-4 py-12 sm:py-20">
+			<h1 class="sr-only">Bernardo Mendes</h1>
 
-		<div class="space-y-5 leading-relaxed text-balance">
-			<p data-type class="text-body">
-				It appears you have stumbled across a humble library. Taking a quick look around, you find it
-				belongs to a young computer scientist, one who goes by the name of...
-			</p>
-			<p data-type class="text-name">
-				Bernardo Mendes
-			</p>
-			<p data-type class="text-body">
-				Within this library are several books that contain the details to a vast array of personal
-				projects personally crafted by Mendes.
-			</p>
+			<div class="space-y-5 leading-relaxed text-balance">
+				<p data-type class="text-body">
+					It appears you have stumbled across a humble library. Taking a quick look around, you find it
+					belongs to a young computer scientist, one who goes by the name of...
+				</p>
+				<p data-type class="text-name">
+					Bernardo Mendes
+				</p>
+				<p data-type class="text-body">
+					Within this library are several books that contain the details to a vast array of personal
+					projects personally crafted by Mendes.
+				</p>
+			</div>
+
+			<nav class="mt-20" aria-label="Primary">
+				<h2 class="mb-2 text-sm tracking-[0.2em] text-phosphor-dim uppercase">Exits</h2>
+				<ul>
+					{
+						exits.map((exit) => (
+							<li>
+								<CommandLink href={exit.href} command={exit.command} note={exit.note} />
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+
+			<p class="mt-10 cursor text-phosphor-dim" aria-hidden="true"></p>
 		</div>
-
-		<nav class="mt-20" aria-label="Primary">
-			<h2 class="mb-2 text-sm tracking-[0.2em] text-phosphor-dim uppercase">Exits</h2>
-			<ul>
-				{
-					exits.map((exit) => (
-						<li>
-							<CommandLink href={exit.href} command={exit.command} note={exit.note} />
-						</li>
-					))
-				}
-			</ul>
-		</nav>
-
-		<p class="mt-10 cursor text-phosphor-dim" aria-hidden="true"></p>
 	</main>
 </Layout>

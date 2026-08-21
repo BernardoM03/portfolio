@@ -27,12 +27,16 @@ const { title, description } = Astro.props;
 		</script>
 	</head>
 	<body class="min-h-dvh">
-		<div class="crt-overlay" aria-hidden="true"></div>
 		<CrtFilter />
-		<div class="crt-screen"><slot /></div>
+		<div class="crt-monitor">
+			<div class="crt-screen">
+				<div class="crt-overlay" aria-hidden="true"></div>
+				<slot />
+			</div>
+		</div>
 
 		<script>
-			const screen = document.querySelector<HTMLElement>('.crt-screen');
+			const screen = document.querySelector<HTMLElement>('.crt-monitor');
 			const maps = [document.getElementById('crt-map')];
 
 			if (screen && maps.every(Boolean)) {
