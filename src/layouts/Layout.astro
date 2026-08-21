@@ -32,11 +32,6 @@ const { title, description } = Astro.props;
 		<div class="crt-screen"><slot /></div>
 
 		<script>
-			// Chrome renders nothing from an feImage that has no explicit pixel
-			// size, and objectBoundingBox units do not work for this primitive, so
-			// the map has to be measured against the element and rewritten on
-			// resize. The filter is only applied once a real size is in place;
-			// without JS the page simply renders flat.
 			const screen = document.querySelector<HTMLElement>('.crt-screen');
 			const maps = [document.getElementById('crt-map')];
 
@@ -62,25 +57,57 @@ const { title, description } = Astro.props;
 		</script>
 
 		<script>
-			import { PowerGlitch } from 'powerglitch';
+			// Implements the tear primitives in CrtFilter.astro.
+			const tear = document.getElementById('crt-tear');
+			const noise = document.getElementById('crt-tear-noise');
+			const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-			document.addEventListener(
-				'typing:done',
-				() => {
-					if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+			if (tear && noise && !reduce.matches) {
+				const MAX_SHIFT = 22; // px of horizontal displacement at peak
+				const BURST_MS = 180;
+				const MIN_GAP_MS = 500;
+				const MAX_GAP_MS = 8000;
 
-					PowerGlitch.glitch('.glitch', {
-						playMode: 'always',
-						createContainers: true,
-						hideOverflow: false,
-						timing: { duration: 4000, iterations: Infinity },
-						glitchTimeSpan: { start: 0.62, end: 0.7 },
-						shake: { velocity: 10, amplitudeX: 0.04, amplitudeY: 0.015 },
-						slice: { count: 4, velocity: 10, minHeight: 0.02, maxHeight: 0.1, hueRotate: false },
-					});
-				},
-				{ once: true },
-			);
+				let burstStart = 0;
+				let frame = 0;
+
+				const setScale = (value: number) => tear.setAttribute('scale', value.toFixed(2));
+
+				const runBurst = (now: number) => {
+					if (!burstStart) burstStart = now;
+					const t = (now - burstStart) / BURST_MS;
+
+					if (t >= 1) {
+						setScale(0);
+						burstStart = 0;
+						schedule();
+						return;
+					}
+
+					// Ramp up then down, with the peak early so it snaps rather than swells.
+					const envelope = t < 0.3 ? t / 0.3 : 1 - (t - 0.3) / 0.7;
+					setScale(MAX_SHIFT * envelope * (0.6 + Math.random() * 0.4));
+					frame = requestAnimationFrame(runBurst);
+				};
+
+				const schedule = () => {
+					const gap = MIN_GAP_MS + Math.random() * (MAX_GAP_MS - MIN_GAP_MS);
+					setTimeout(() => {
+						noise.setAttribute('seed', String(Math.floor(Math.random() * 1000)));
+						frame = requestAnimationFrame(runBurst);
+					}, gap);
+				};
+
+				document.addEventListener('typing:done', schedule, { once: true });
+
+				document.addEventListener('visibilitychange', () => {
+					if (document.hidden) {
+						cancelAnimationFrame(frame);
+						setScale(0);
+						burstStart = 0;
+					}
+				});
+			}
 		</script>
 
 		<script>

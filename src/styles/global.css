@@ -22,8 +22,6 @@
 	--text-banner: 2rem;       /* page titles */
 }
 
-/* Single source of truth: used by the fixed overlay above the page content,
-   and again on the canvas background beneath it. */
 :root {
 	--scanlines: repeating-linear-gradient(
 		to bottom,
@@ -36,13 +34,6 @@
 	html {
 		color-scheme: dark;
 
-		/*
-		 * Mobile browsers paint outside the viewport: the rubber-band region when
-		 * you overscroll past either end, and the strip revealed when the address
-		 * bar collapses. A position: fixed overlay reaches neither, so scanlines
-		 * stopped dead at the top and bottom edges. The canvas background
-		 * propagates from html across the entire painted area and fills the gap.
-		 */
 		background-color: var(--color-void);
 		background-image: var(--scanlines);
 
@@ -51,8 +42,6 @@
 	}
 
 	body {
-		/* Opaque, so the canvas scanlines behind it never double up with the
-		   overlay's within the content area. */
 		background-color: var(--color-void);
 		color: var(--color-phosphor);
 		font-family: var(--font-mono);

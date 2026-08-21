@@ -50,6 +50,47 @@
 			scale="110"
 			xChannelSelector="R"
 			yChannelSelector="G"
+			result="curved"
+		/>
+
+		<!--
+			Horizontal tear glitch. The tear is a horizontal band of pixels that is displaced
+
+			baseFrequency is near-zero across x and much higher across y, so the
+			noise forms wide horizontal bands rather than speckle.
+		-->
+		<feTurbulence
+			id="crt-tear-noise"
+			type="fractalNoise"
+			baseFrequency="0.00001 0.75"
+			numOctaves="1"
+			seed="1"
+			result="tearNoise"
+		/>
+
+		<!--
+			Keeps red, pins green to 0.5, which feDisplacementMap reads as zero
+			vertical offset. Without this the tear woußld shear diagonally, since a
+			single `scale` drives both axes.
+		-->
+		<feColorMatrix
+			in="tearNoise"
+			type="matrix"
+			values="1 0 0 0 0
+			        0 0 0 0 0.5
+			        0 0 0 0 0
+			        0 0 0 0 1"
+			result="tearMap"
+		/>
+
+		<!-- scale="0" is a no-op, so the tear is invisible until JS drives it. -->
+		<feDisplacementMap
+			id="crt-tear"
+			in="curved"
+			in2="tearMap"
+			scale="0"
+			xChannelSelector="R"
+			yChannelSelector="G"
 		/>
 	</filter>
 </svg>
